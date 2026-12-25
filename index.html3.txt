@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Профессия — говорить</title>
+<style>
+  :root{
+    --bg:#fff7fb; --card:#ffffff; --accent:#ff5c8a; --accent2:#7c5cff;
+    --text:#1f1b2e; --muted:#6b6480; --border:#f0d9e6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.7;position:relative;overflow-x:hidden}
+
+  /* Падающие цветочки-картинки */
+  .petals{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .petal{
+    position:absolute;top:-15vh;
+    width:46px;height:46px;
+    background-image:url('flower.png');
+    background-size:contain;
+    background-repeat:no-repeat;
+    background-position:center;
+    opacity:.35;
+    animation:fall linear infinite;
+    filter:drop-shadow(0 2px 6px rgba(255,92,138,.25));
+  }
+  .petal.fallback{
+    background-image:none;
+    display:flex;align-items:center;justify-content:center;
+    font-size:28px;
+  }
+  @keyframes fall{
+    0%{transform:translateY(-15vh) rotate(0deg)}
+    100%{transform:translateY(115vh) rotate(360deg)}
+  }
+
+  header{position:sticky;top:0;z-index:10;background:rgba(255,247,251,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:14px 20px}
+  .head{max-width:920px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .logo{font-weight:800;font-size:1.05rem;color:var(--accent)}
+  .progress-wrap{flex:1;min-width:160px;max-width:300px}
+  .progress{height:10px;background:#ffe3ef;border-radius:6px;overflow:hidden}
+  .progress > div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .4s}
+  .progress-label{font-size:.8rem;color:var(--muted);margin-top:4px;text-align:right}
+  .wrap{max-width:920px;margin:0 auto;padding:26px 20px 70px;position:relative;z-index:1}
+  h1{font-size:1.75rem;margin-bottom:8px}
+  .lead{color:var(--muted);margin-bottom:20px}
+  .screen{display:none}
+  .screen.active{display:block;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:24px;margin-bottom:16px;box-shadow:0 6px 24px rgba(255,92,138,.06)}
+  .card h2{font-size:1.22rem;color:var(--accent);margin-bottom:10px}
+  .card h3{font-size:1.03rem;margin:16px 0 8px;color:#2a2340}
+  .card p{margin-bottom:10px}
+  ul{padding-left:22px;margin-bottom:10px}
+  li{margin-bottom:7px}
+  .btn{display:inline-block;background:var(--accent);color:#fff;border:none;padding:13px 24px;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;margin:6px 6px 0 0;text-decoration:none}
+  .btn:hover{opacity:.9}
+  .btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+  .btn.purple{background:var(--accent2)}
+  .step{background:#fff0f6;border-left:4px solid var(--accent);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+  .step b{color:var(--accent)}
+  .check{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;cursor:pointer;background:#fff0f6;border:1px solid var(--border);margin-bottom:8px}
+  .check input{width:18px;height:18px;margin-top:3px;accent-color:var(--accent)}
+  .quiz-q{margin-bottom:18px}
+  .quiz-q p{font-weight:700;margin-bottom:8px}
+  .opt{display:block;width:100%;text-align:left;background:#fff0f6;border:1px solid var(--border);color:var(--text);padding:10px 14px;border-radius:10px;margin-bottom:6px;cursor:pointer}
+  .opt:hover{border-color:var(--accent)}
+  .opt.correct{border-color:#22c55e;background:#e9fbe9}
+  .opt.wrong{border-color:#ef4444;background:#fdeaea}
+  .nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .badge{display:inline-block;background:#ffe3ef;color:var(--accent);font-size:.8rem;padding:4px 12px;border-radius:20px;margin-bottom:10px;font-weight:700}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:26px;position:relative;z-index:1}
+  .stat-row{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+  .stat{flex:1;min-width:140px;background:#fff0f6;border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center}
+  .stat .num{font-size:1.8rem;font-weight:800;color:var(--accent)}
+  .stat .cap{font-size:.85rem;color:var(--muted)}
+
+  .person{display:flex;gap:14px;align-items:flex-start;background:#fff0f6;border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:12px}
+  .avatar{
+    width:64px;height:64px;flex:0 0 64px;border-radius:50%;
+    overflow:hidden;background:linear-gradient(135deg,#ffe3ef,#f3d9ff);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:1.1rem;color:#b3476d;
+    border:2px solid #fff;box-shadow:0 2px 8px rgba(255,92,138,.2);
+    letter-spacing:.5px;
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .person b{color:var(--accent)}
+  .person .role{font-size:.85rem;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body>
+
+<div class="petals" id="petals"></div>
+
+<header>
+  <div class="head">
+    <div class="logo">Профессия — говорить</div>
+    <div class="progress-wrap">
+      <div class="progress"><div id="bar"></div></div>
+      <div class="progress-label" id="progLabel">0 из 6 этапов</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section class="screen active" id="s0">
+  <span class="badge">этап 0 · введение</span>
+  <h1>Профессия — говорить</h1>
+  <p class="lead">Зачем нужно ораторское искусство и почему это особенно важно для журналиста?</p>
+
+  <div class="card">
+    <h2>Ораторское мастерство: от античности до медиаэпохи</h2>
+    <p>Ораторское искусство — одна из древнейших областей человеческого знания. В античной Греции и Риме риторика составляла основу образования и рассматривалась не как технический навык, а как инструмент гражданского участия и философского поиска истины.</p>
+    <p><b>Аристотель</b> в «Риторике» определил её как искусство находить способы убеждения относительно каждого данного предмета. <b>Цицерон</b> развил эту идею, сформулировав требования к личности оратора: настоящий ритор должен соединять красноречие с нравственной добродетелью, ибо слово без этоса превращается в манипуляцию.</p>
+    <p>Ключевой вклад античности — триада убеждения:</p>
+    <ul>
+      <li><b>Этос</b> — нравственная позиция говорящего, почему ему можно верить.</li>
+      <li><b>Пафос</b> — эмоции аудитории.</li>
+      <li><b>Логос</b> — логика и разум.</li>
+    </ul>
+    <p>Эта модель остаётся рабочей и сегодня: любое убедительное выступление — от научного доклада до прямого эфира — задействует все три канала воздействия.</p>
+  </div>
+
+  <div class="card">
+    <h2>Что изменилось сегодня</h2>
+    <ul>
+      <li><b>Демократизация:</b> публичная речь перестала быть уделом избранных.</li>
+      <li><b>Технологизация:</b> появились исследования невербальной коммуникации, психологии восприятия.</li>
+      <li><b>Интеграция с лидерством:</b> умение говорить стало компонентом управленческой компетентности.</li>
+    </ul>
+    <p>Для журналиста это означает важный сдвиг: если раньше ораторское мастерство было «дополнительным навыком», то сегодня это <b>ядро профессии</b>. Ведущий, который не умеет держать паузу, теряет аудиторию. Репортёр, который не умеет задать точный вопрос, получает пустой ответ.</p>
+  </div>
+
+  <div class="card">
+    <h2>Российская традиция</h2>
+    <p>Отечественная риторическая школа развивалась в тесной связи с социальной практикой и нравственной проблематикой. <b>Ф. Н. Плевако</b> сочетал горячность и колоритность языка с глубоким чувством справедливости. <b>М. И. Калинин</b> был мастером народной речи, умевшим отвечать на «коварные вопросы» образно и убедительно.</p>
+  </div>
+
+  <div class="card">
+    <h2>О чём наш проект</h2>
+    <p>Мы разбираемся, как развить речь, чтобы стать лидером, которого хотят слушать.</p>
+  </div>
+
+  <div class="nav">
+    <button class="btn" onclick="go(1)">Погнали →</button>
+  </div>
+</section>
+
+<section class="screen" id="s1">
+  <span class="badge">этап 1 · теория</span>
+  <h1>Психология страха и лидерство</h1>
+
+  <div class="card">
+    <h2>Почему мы боимся выступать</h2>
+    <p>Страх публичных выступлений — одна из наиболее распространённых социальных фобий. С точки зрения физиологии это не патология: организм реагирует на ситуацию социальной оценки так же, как на физическую угрозу — выбрасывает адреналин, учащает пульс, перераспределяет кровоток.</p>
+    <p><b>Ключевой тезис:</b> задача состоит не в том, чтобы устранить волнение, а в том, чтобы <b>перевести его в ресурс</b>. Опытные ораторы не перестают волноваться — они используют волнение как топливо для концентрации и энергии.</p>
+    <h3>Механизмы страха</h3>
+    <ul>
+      <li><b>Страх оценки</b> — опасение негативного суждения окружающих.</li>
+      <li><b>Эффект прожектора</b> — переоценка степени внимания окружающих к своим недостаткам.</li>
+      <li><b>Перфекционизм</b> — установка «выступить идеально» усиливает тревогу.</li>
+      <li><b>Неопределённость</b> — отсутствие плана порождает потерю контроля.</li>
+    </ul>
+    <h3>Стратегии преодоления</h3>
+    <ul>
+      <li><b>Когнитивные:</b> переоценка ситуации, смещение фокуса с себя на аудиторию, переформулировка «я боюсь» в «я взволнован».</li>
+      <li><b>Физиологические:</b> дыхательные упражнения, работа с позой и голосом.</li>
+      <li><b>Поведенческие:</b> принцип малых шагов — постепенное расширение аудитории.</li>
+    </ul>
+    <p><b>Принцип легализации:</b> отказ от борьбы со страхом снижает его интенсивность. Попытка «успокоиться» часто даёт обратный эффект, тогда как признание «я волнуюсь, и это часть процесса» снимает внутреннее напряжение.</p>
+  </div>
+
+  <div class="card">
+    <h2>Речь и лидерство</h2>
+    <p>Лидерство предполагает способность влиять, а влияние осуществляется преимущественно через коммуникацию. Лидер, не умеющий ясно выражать мысли, не может транслировать видение, мобилизовать последователей или отстаивать решения.</p>
+    <p>Функции речи лидера:</p>
+    <ul>
+      <li><b>Трансляция видения</b> — лидер формулирует образ будущего, который разделяют другие.</li>
+      <li><b>Легитимация решений</b> — публичное обоснование выбора повышает доверие.</li>
+      <li><b>Мобилизация</b> — речь, апеллирующая к ценностям и эмоциям, побуждает к действию.</li>
+      <li><b>Создание идентичности</b> — общая риторика формирует чувство «мы».</li>
+    </ul>
+    <p>Исторические примеры: <b>Уинстон Черчилль</b>, чьи речи стали символом стойкости Британии в годы войны, и <b>Мартин Лютер Кинг</b>, речь которого «У меня есть мечта» изменила ход американской истории.</p>
+    <p><b>Вывод:</b> развитие речи и развитие лидерских качеств — не два параллельных процесса, а единая траектория.</p>
+  </div>
+
+  <div class="card">
+    <h2>Интерактив: проверь себя</h2>
+    <p>Выбери утверждение, которое тебе ближе — и узнай, что оно означает.</p>
+    <div id="selfChoices"></div>
+    <p id="selfResult" style="margin-top:10px;font-weight:700;color:var(--accent)"></p>
+  </div>
+
+  <div class="nav">
+    <button class="btn ghost" onclick="go(0)">← Назад</button>
+    <button class="btn" onclick="go(2)">Дальше: как начать →</button>
+  </div>
+</section>
+
+<section class="screen" id="s2">
+  <span class="badge">этап 2 · практика</span>
+  <h1>Пять этапов становления оратора</h1>
+
+  <div class="card">
+    <div class="step"><b>Этап 1. Признание и легализация страха.</b> Отправная точка — не борьба, а принятие. Формула «я волнуюсь, и это нормально» снимает напряжение.</div>
+    <div class="step"><b>Этап 2. Работа с телом и голосом.</b> Дыхание, дикция, артикуляция, осанка — фундамент, без которого никакие приёмы убеждения не работают. Демосфен начинал с тренировки дикции, набирая в рот камешки и произнося речи на берегу моря при шуме волн.</div>
+    <div class="step"><b>Этап 3. Структурирование мысли.</b> Хаотичная речь разрушает доверие независимо от содержания. Умение выстроить введение, основную часть и заключение — навык, который тренируется через письмо и планирование.</div>
+    <div class="step"><b>Этап 4. Практика в безопасной среде.</b> Выступление перед зеркалом, друзьями, небольшой группой — необходимый промежуточный этап.</div>
+    <div class="step"><b>Этап 5. Осознанное подражание.</b> Анализ выступлений выдающихся ораторов — не копирование, а извлечение приёмов: как они работают с паузой, как строят кульминацию, как отвечают на вопросы.</div>
+    <p><b>Ключевой принцип:</b> комплексность. Работа только над дикцией без работы над мышлением и волнением неэффективна.</p>
+  </div>
+
+  <div class="card">
+    <h2>Техники преодоления волнения</h2>
+    <h3>Когнитивные</h3>
+    <p><b>Переключение фокуса:</b> смещение внимания с себя на аудиторию. <b>Переформулировка:</b> замена «я боюсь» на «я взволнован» снижает интенсивность негативной эмоции.</p>
+    <h3>Физиологические</h3>
+    <p><b>Дыхание с удлинённым выдохом</b> (вдох носом, выдох со звуком «с-с-с» до конца воздуха) активирует парасимпатическую нервную систему. <b>Работа с позой</b> — расправленные плечи, устойчивая стойка — посылает мозгу сигнал уверенности.</p>
+    <h3>Поведенческие</h3>
+    <p><b>Малые шаги:</b> выступление перед двумя-тремя знакомыми, затем перед группой из пяти-шести человек, затем перед аудиторией. <b>Репетиция</b> — не менее трёх раз, желательно с зеркалом или записью на камеру. <b>План на случай сбоя</b> снижает страх перед непредвиденным.</p>
+    <p><b>Правило первых трёх минут:</b> пик волнения приходится на начало выступления. Если удаётся справиться с первыми минутами, дальнейшая речь идёт спокойнее.</p>
+  </div>
+
+  <div class="card">
+    <h2>Попробуй дыхание</h2>
+    <p>Вдох 4 секунды → выдох «с-с-с» 6 секунд. 3 цикла.</p>
+    <button class="btn" onclick="startBreath()">▶️ Начать</button>
+    <button class="btn ghost" onclick="stopBreath()">Стоп</button>
+    <p id="breathPhase" style="margin-top:10px;font-size:1.3rem;font-weight:800;color:var(--accent)">Готовы?</p>
+    <p id="breathCycles" style="color:var(--muted)">Циклов: 0</p>
+  </div>
+
+  <div class="nav">
+    <button class="btn ghost" onclick="go(1)">← Назад</button>
+    <button class="btn" onclick="go(3)">Дальше: на кого смотреть →</button>
+  </div>
+</section>
+
+<section class="screen" id="s3">
+  <span class="badge">этап 3 · ориентиры</span>
+  <h1>На кого смотреть</h1>
+
+  <div class="card">
+    <h2>Исторические образы</h2>
+
+    <div class="person">
+      <div class="avatar" data-initials="Ц">Ц</div>
+      <div><b>Цицерон</b><div class="role">римский оратор и политик</div><p>Эталон систематического красноречия, соединявший логику аргументации с эмоциональным воздействием.</p></div>
+    </div>
+
+    <div class="person">
+      <div class="avatar" data-initials="А">А</div>
+      <div><b>Аристотель</b><div class="role">древнегреческий философ</div><p>Теоретик, чья «Риторика» остаётся базовым текстом для понимания механизмов убеждения.</p></div>
+    </div>
+
+    <div class="person">
+      <div class="avatar" data-initials="Д">Д</div>
+      <div><b>Демосфен</b><div class="role">афинский оратор</div><p>Пример преодоления: заикавшийся от природы, он стал величайшим оратором Афин через изнурительные тренировки.</p></div>
+    </div>
+
+    <div class="person">
+      <div class="avatar" data-initials="А">А</div>
+      <div><b>Авраам Линкольн</b><div class="role">16-й президент США</div><p>Мастер краткости и ясности, чьи речи вошли в золотой фонд мирового ораторского искусства.</p></div>
+    </div>
+
+    <div class="person">
+      <div class="avatar" data-initials="У">У</div>
+      <div><b>Уинстон Черчилль</b><div class="role">премьер-министр Великобритании</div><p>Образец эмоциональной мобилизации аудитории в кризисной ситуации.</p></div>
+    </div>
+
+    <div class="person">
+      <div class="avatar" data-initials="М">М</div>
+      <div><b>Мартин Лютер Кинг</b><div class="role">борец за гражданские права</div><p>Оратор, чья речь «У меня есть мечта» соединила моральную силу и политическое воздействие.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Современные ориентиры</h2>
+
+    <div class="person">
+      <div class="avatar" data-initials="Ю">Ю</div>
+      <div><b>Юрий Дудь</b><div class="role">журналист, интервьюер</div><p>Структура интервью, умение слушать и задавать точные вопросы.</p></div>
+    </div>
+
+    <div class="person">
+      <div class="avatar" data-initials="К">К</div>
+      <div><b>Ксения Собчак</b><div class="role">журналистка, телеведущая</div><p>Умение держать удар и задавать неудобные вопросы.</p></div>
+    </div>
+
+    <div class="person">
+      <div class="avatar" data-initials="Х">Х</div>
+      <div><b>Хаби Нурмагомедов</b><div class="role">спортсмен, общественный деятель</div><p>Говорит редко, но каждое слово весомо; сдержанность и уверенность.</p></div>
+    </div>
+
+    <div class="person">
+      <div class="avatar" data-initials="В">В</div>
+      <div><b>Владимир Познер</b><div class="role">тележурналист, ведущий</div><p>Спокойствие, глубина и умение держать паузу.</p></div>
+    </div>
+
+    <div class="person">
+      <div class="avatar" data-initials="И">И</div>
+      <div><b>Ирина Хакамада</b><div class="role">политик, писательница</div><p>Лёгкость и точность формулировок.</p></div>
+    </div>
+
+    <div class="person">
+      <div class="avatar" data-initials="Б">Б</div>
+      <div><b>Барак Обама</b><div class="role">44-й президент США</div><p>Эмоциональное вовлечение аудитории.</p></div>
+    </div>
+
+    <div class="person">
+      <div class="avatar" data-initials="Р">Р</div>
+      <div><b>Роберт Кеннеди</b><div class="role">политик, оратор</div><p>Оратор, чья уязвимость и саморефлексия становились источником силы.</p></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Практическая рекомендация</h2>
+    <p>Выберите одного оратора, чей стиль близок, и разберите 3–5 его выступлений по схеме: структура, паузы, интонации, работа с аудиторией, кульминация. Глубокий анализ одного мастера продуктивнее поверхностного знакомства с десятью.</p>
+  </div>
+
+  <div class="card">
+    <h2>Что читать и смотреть</h2>
+    <h3>Книги</h3>
+    <ul>
+      <li>Д. Карнеги, "Как вырабатывать уверенность в себе и влиять на людей, выступая публично"</li>
+      <li>Р. Гандапас "Камасутра для оратора"</li>
+      <li>Д. Карнеги, "Как перестать беспокоиться и начать жить"</li>
+      <li>К. Андерсон «TED Talks. Слова, которые меняют мир»</li>
+      <li>Ф. Миральес «Уроки публичных выступлений»</li>
+      <li>Цицерон «Об ораторском искусстве»</li>
+      <li>Аристотель «Риторика»</li>
+    </ul>
+    <h3>Фильмы</h3>
+    <ul>
+      <li>«Король говорит!» (2010)</li>
+      <li>«Великий дебатер» (2007)</li>
+      <li>«12 разгневанных мужчин» (1957)</li>
+      <li>«Вслух: сила слова» (2016)</li>
+    </ul>
+  </div>
+
+  <div class="nav">
+    <button class="btn ghost" onclick="go(2)">← Назад</button>
+    <button class="btn" onclick="go(4)">Дальше: опрос →</button>
+  </div>
+</section>
+
+<section class="screen" id="s4">
+  <span class="badge">этап 4 · опрос</span>
+  <h1>Что говорят люди</h1>
+
+  <div class="card">
+    <h2>Результаты опроса</h2>
+    <div class="stat-row">
+      <div class="stat"><div class="num">87%</div><div class="cap">испытывают страх публичных выступлений</div></div>
+      <div class="stat"><div class="num">48%</div><div class="cap">знают техники, но не применяют</div></div>
+      <div class="stat"><div class="num">82%</div><div class="cap">готовы развиваться системно</div></div>
+    </div>
+    <p>Вывод: большинство респондентов испытывают страх публичных выступлений, при этом половина знает о техниках преодоления волнения, но не применяет их. Это подтверждает проблему разрыва между знанием и практикой и обосновывает необходимость практического продукта.</p>
+  </div>
+
+  <div class="card">
+    <h2>Разбивка по вопросам</h2>
+    <p><b>1. Испытываете ли вы страх перед публичным выступлением?</b></p>
+    <ul>
+      <li>Да, сильный — 14 человек (58%)</li>
+      <li>Да, небольшой — 7 человек (28%)</li>
+      <li>Нет — 3 человека (12%)</li>
+    </ul>
+    <p><b>2. Что вызывает наибольшее волнение?</b></p>
+    <ul>
+      <li>Оценка окружающих — 11 человек (46%)</li>
+      <li>Страх забыть текст — 8 человек (32%)</li>
+      <li>Внимание к внешности — 5 человек (20%)</li>
+    </ul>
+    <p><b>3. Знаете ли вы техники преодоления волнения?</b></p>
+    <ul>
+      <li>Да, применяю — 5 человек (21%)</li>
+      <li>Слышал(а), но не применяю — 12 человек (48%)</li>
+      <li>Нет — 7 человек (28%)</li>
+    </ul>
+    <p><b>4. Что помогает вам справиться с волнением?</b></p>
+    <ul>
+      <li>Дыхание — 9 человек (38%)</li>
+      <li>Подготовка и репетиция — 8 человек (32%)</li>
+      <li>Поддержка друзей — 7 человек (28%)</li>
+    </ul>
+    <p><b>5. Готовы ли вы развивать ораторские навыки системно?</b></p>
+    <ul>
+      <li>Да — 19 человек (79%)</li>
+      <li>Скорее да — 4 человека (16%)</li>
+      <li>Нет — 1 человек (4%)</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Чек-лист перед выступлением</h2>
+    <div id="checklist"></div>
+  </div>
+
+  <div class="nav">
+    <button class="btn ghost" onclick="go(3)">← Назад</button>
+    <button class="btn" onclick="go(5)">Дальше: тест →</button>
+  </div>
+</section>
+
+<section class="screen" id="s5">
+  <span class="badge">этап 5 · тест</span>
+  <h1>Тест: проверь себя</h1>
+  <div class="card">
+    <div id="quiz"></div>
+    <button class="btn purple" onclick="checkQuiz()">Проверить</button>
+    <div id="quizResult" style="margin-top:12px;font-weight:700"></div>
+  </div>
+  <div class="nav">
+    <button class="btn ghost" onclick="go(4)">← Назад</button>
+    <button class="btn" onclick="go(6)">Финал →</button>
+  </div>
+</section>
+
+<section class="screen" id="s6">
+  <span class="badge">финал</span>
+  <h1>Ты прошёл гайд</h1>
+  <div class="card">
+    <h2>Выводы исследования</h2>
+    <ul>
+      <li>Ораторское мастерство — многомерная дисциплина, соединяющая логику, психологию, этику и эстетику.</li>
+      <li>Страх публичных выступлений не является патологией; продуктивная стратегия — легализация и перевод в ресурс.</li>
+      <li>Развитие речи и развитие лидерских качеств образуют единую траекторию.</li>
+      <li>Становление оратора «с нуля» проходит через пять этапов.</li>
+      <li>Выбор образца для подражания и ресурсной базы должен быть осознанным.</li>
+    </ul>
+    <p><b>Гипотеза</b> получила теоретическое и эмпирическое обоснование: развитие ораторских навыков эффективно при условии последовательной работы — от легализации страха через техническую тренировку к освоению наследия выдающихся ораторов.</p>
+  </div>
+  <div class="card">
+    <h2>Что дальше</h2>
+    <p>Выбери одно упражнение и делай 7 дней. Потом добавь следующее. Не пытайся стать Обамой за неделю — стань собой, но чуть увереннее.</p>
+  </div>
+  <button class="btn" onclick="resetAll()">Пройти заново</button>
+</section>
+
+<footer>
